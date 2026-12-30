@@ -1,5 +1,505 @@
 
+<!DOCTYPE 
 <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#170b12">
+<title>Operation Bunny 🐰</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+
+:root{
+  --red:#e83c50;--deep:#170b12;--panel:#28131d;
+  --pink:#ff9eae;--cream:#fff1e8;--muted:#c9aeb7;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:
+  radial-gradient(circle at 15% 10%,#572033 0,transparent 30%),
+  radial-gradient(circle at 90% 80%,#451526 0,transparent 35%),var(--deep);
+  color:var(--cream);font-family:'DM Sans',sans-serif;min-height:100vh;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.screen{width:min(940px,100%);margin:auto;padding:24px 18px 55px}
+.center{text-align:center}
+.eyebrow{color:var(--pink);letter-spacing:3px;font-size:11px;font-weight:800;text-transform:uppercase}
+h1,h2,h3{font-family:'Playfair Display',serif}
+h1{font-size:clamp(42px,10vw,76px);line-height:1;margin:12px 0}
+h2{font-size:clamp(29px,6vw,42px);margin:8px 0 12px}
+p{line-height:1.65;color:#ead8dc}
+.muted{color:var(--muted)}
+.panel{
+  background:linear-gradient(145deg,#351a27,#211019);
+  border:1px solid #673044;border-radius:25px;padding:24px;
+  box-shadow:0 18px 55px #0005;margin:18px 0;
+}
+.primary,.secondary,.choice{
+  border:0;border-radius:15px;padding:14px 19px;font-weight:800;
+  transition:.2s;display:inline-block;
+}
+.primary{background:var(--red);color:white;box-shadow:0 7px 22px #e83c5040}
+.primary:hover,.secondary:hover,.choice:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.secondary{background:#4b2635;color:#ffe9ed;border:1px solid #8a455a}
+.choice{display:block;width:100%;text-align:left;background:#3a202b;color:#fff1e8;border:1px solid #704052;margin:10px 0}
+.choice.correct{background:#225b42;border-color:#65d69b}
+.choice.wrong{background:#722b3b;border-color:#f27a8b}
+input,textarea{
+  width:100%;background:#160b11;border:1px solid #805064;
+  border-radius:13px;padding:15px;color:white;outline:none;margin:8px 0 14px;
+}
+input:focus,textarea:focus{border-color:var(--pink)}
+.small{font-size:13px}
+.hero{min-height:90vh;display:grid;place-items:center;text-align:center}
+.portal{
+  width:170px;height:170px;border-radius:50%;margin:20px auto;
+  display:grid;place-items:center;font-size:76px;
+  background:radial-gradient(circle,#ffb4c0,#a92345 55%,#451326 75%);
+  box-shadow:0 0 25px #ff6c8b,0 0 70px #e83c5066;
+  animation:float 3s ease-in-out infinite,pulse 2s infinite alternate;
+}
+@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes pulse{to{box-shadow:0 0 45px #ff6c8b,0 0 100px #e83c5088}}
+.stars{font-size:20px;letter-spacing:9px;color:#ff9eae;animation:twinkle 2s infinite alternate}
+@keyframes twinkle{to{opacity:.45}}
+.guide{display:flex;gap:15px;align-items:center;text-align:left}
+.avatar{
+  width:76px;height:76px;flex:none;border-radius:23px;
+  display:grid;place-items:center;font-size:42px;
+  background:linear-gradient(145deg,#8b263f,#321321);
+  border:2px solid #d65b75;animation:bob 2.5s ease-in-out infinite;
+}
+.avatar.bunny{background:linear-gradient(145deg,#8b263f,#321321)}
+@keyframes bob{50%{transform:translateY(-6px) rotate(2deg)}}
+.speech{background:#3a202b;border:1px solid #714052;border-radius:18px;padding:13px 16px;flex:1}
+.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.progress{height:9px;background:#160b11;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff718b,#ffc0c9);transition:.4s}
+.stat{font-weight:800;color:#ffb6c2}
+.mission{display:flex;gap:13px;align-items:center;padding:14px 0;border-bottom:1px solid #57303e}
+.mission:last-child{border:0}
+.mission .symbol{font-size:27px;width:42px;text-align:center}
+.mission.done .symbol{filter:grayscale(0)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.memory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.memory-card{
+  min-height:95px;border:1px solid #754052;border-radius:15px;
+  background:linear-gradient(145deg,#542337,#2b1420);color:white;
+  font-size:27px;font-weight:800;
+}
+.memory-card.revealed{background:#f4d5d9;color:#381522}
+.memory-card.matched{background:#24553e;border-color:#79d6a0}
+.photo{
+  width:100%;max-height:380px;object-fit:cover;border-radius:18px;
+  border:1px solid #91536a;margin:10px 0;
+}
+.puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:min(330px,90vw);margin:20px auto}
+.tile{
+  aspect-ratio:1;border:1px solid #a45a70;border-radius:5px;
+  background-image:url('assets/IMG_7123.jpeg');
+  background-size:300% 300%;background-repeat:no-repeat;
+  background-color:#512235;
+}
+.tile.empty{background:#160b11;border:1px dashed #a45a70}
+.feedback{min-height:26px;color:#ffb7c3;font-weight:700;text-align:center}
+.jar{font-size:64px;display:inline-block;animation:float 3s infinite}
+.final-title{font-size:clamp(35px,9vw,65px);color:#ff9eae;text-shadow:0 0 20px #e83c50}
+.letter{background:#fff0e8;color:#45202c;padding:25px;border-radius:6px;transform:rotate(-1deg);box-shadow:0 15px 30px #0005;text-align:left}
+.letter p{color:#45202c}
+.rose{font-size:38px;display:inline-block;animation:float 2.5s infinite}
+footer{text-align:center;color:#a98591;font-size:12px;margin-top:35px}
+@media(max-width:520px){
+ .screen{padding:18px 14px 40px}.panel{padding:19px}
+ .guide{align-items:flex-start}.avatar{width:60px;height:60px;font-size:34px}
+ .memory-card{min-height:78px}.grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ENTRANCE -->
+<section id="entrance" class="hero screen">
+ <div>
+  <div class="stars">✦ ✧ ✦ ✧ ✦</div>
+  <div class="eyebrow">A classified friendship mission</div>
+  <h1>Operation<br><span style="color:#ff8298">Bunny</span> 🐰</h1>
+  <p>A little mission made for one very special person.</p>
+  <div class="portal">🐰</div>
+  <div class="panel">
+   <h3>AGENT AUTHENTICATION</h3>
+   <p class="muted small">Only the rightful Bunny may enter.</p>
+   <input id="password" type="text" placeholder="Enter the secret date..." autocomplete="off">
+   <button class="primary" onclick="unlock()">Open the portal ✨</button>
+   <div id="loginFeedback" class="feedback"></div>
+  </div>
+  <p class="small muted">Your mission is waiting, ma. 🌚</p>
+ </div>
+</section>
+
+<!-- BRIEFING -->
+<section id="briefing" class="screen hidden">
+ <div class="center">
+  <div class="eyebrow">Mission control // 001</div>
+  <h1>Welcome, Bunny.</h1>
+  <p>We've got a little friendship business to attend to.</p>
+ </div>
+ <div class="panel">
+  <div class="guide">
+   <div class="avatar">🌝</div>
+   <div class="speech"><b>Ovy says:</b><br>Ma! You actually made it. 😭 Welcome to Operation Bunny. I have prepared a few missions. Complete them, collect your hearts, and unlock your surprise.</div>
+  </div>
+  <h3>YOUR MISSION FILE</h3>
+  <p>Agent: Thembi / FortTK / Bunny</p>
+  <p>Mission established: 21 February 2026</p>
+  <p>Mission objective: Prove that you remember the little things about us. 🤭</p>
+  <button class="primary" onclick="show('hub')">I'm ready, Ovy. 🌚</button>
+ </div>
+</section>
+
+<!-- MISSION HUB -->
+<section id="hub" class="screen hidden">
+ <div class="topline">
+  <div><div class="eyebrow">Operation Bunny</div><h2>Mission control</h2></div>
+  <div class="stat"><span id="points">0</span> / 5 hearts 💗</div>
+ </div>
+ <div class="progress"><span id="progress"></span></div>
+ <div class="panel">
+  <div class="guide">
+   <div class="avatar">🌝</div>
+   <div class="speech">Okay Ma, let's see how well you remember our little world. No pressure. But I'm watching. 👀</div>
+  </div>
+  <div class="mission" id="missionQuiz"><div class="symbol">📝</div><div><b>Mission 1: Friendship files</b><div class="small muted">Answer questions about us.</div></div><span id="checkQuiz">🔒</span></div>
+  <button class="primary" onclick="show('quiz')">Start friendship files</button>
+  <div class="mission"><div class="symbol">🧠</div><div><b>Mission 2: Memory match</b><div class="small muted">Find the matching friendship pairs.</div></div><span id="checkMemory">🔒</span></div>
+  <button class="secondary" onclick="show('memory')">Play memory match</button>
+  <div class="mission"><div class="symbol">🧩</div><div><b>Mission 3: The photo puzzle</b><div class="small muted">Put our picture back together.</div></div><span id="checkPuzzle">🔒</span></div>
+  <button class="secondary" onclick="startPuzzle()">Open the puzzle</button>
+  <div class="mission"><div class="symbol">🏡</div><div><b>Mission 4: Apartment negotiations</b><div class="small muted">The rent situation needs attention.</div></div><span id="checkRent">🔒</span></div>
+  <button class="secondary" onclick="show('rent')">Enter negotiations</button>
+  <div class="mission"><div class="symbol">💌</div><div><b>Final mission: A little message</b><div class="small muted">Unlock your letter and leave Ovy a message.</div></div><span id="checkFinal">🔒</span></div>
+  <p class="small muted">Complete the missions to fill your Bunny jar. You can revisit any mission whenever you like.</p>
+ </div>
+ <div class="center"><span class="jar">🫙</span><h3>The Bunny heart jar</h3><p id="jarText" class="muted">Your jar is waiting for its first heart.</p></div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="screen hidden">
+ <div class="eyebrow">Mission 01 // Friendship files</div>
+ <h2>How well do you know us?</h2>
+ <div class="panel">
+  <div class="topline"><span id="qNumber">Question 1 of 6</span><span class="stat">🌝 + 🌚</span></div>
+  <div class="progress"><span id="qProgress"></span></div>
+  <h3 id="question"></h3>
+  <div id="answers"></div>
+  <div id="quizFeedback" class="feedback"></div>
+  <button id="nextQuestion" class="primary hidden" onclick="nextQ()">Next question →</button>
+  <button class="secondary" onclick="show('hub')">Back to mission control</button>
+ </div>
+</section>
+
+<!-- MEMORY -->
+<section id="memory" class="screen hidden">
+ <div class="eyebrow">Mission 02 // Brain power</div>
+ <h2>Memory match 🧠</h2>
+ <p>Find all six matching pairs. Let's see if your memory is still functioning, ma. 😭</p>
+ <div class="panel">
+  <div class="topline"><b>Pairs found: <span id="pairs">0</span> / 6</b><span class="stat">🌝🌚</span></div>
+  <div class="memory-grid" id="memoryGrid"></div>
+  <div id="memoryFeedback" class="feedback"></div>
+  <button class="secondary" onclick="resetMemory()">Restart game</button>
+  <button class="secondary" onclick="show('hub')">Back to mission control</button>
+ </div>
+</section>
+
+<!-- PUZZLE -->
+<section id="puzzle" class="screen hidden">
+ <div class="eyebrow">Mission 03 // Photo evidence</div>
+ <h2>Put us back together 🧩</h2>
+ <p>Tap a tile beside the empty square to move it. Complete the 3 × 3 picture.</p>
+ <div class="panel center">
+  <img class="photo" src="assets/IMG_7123.jpeg" alt="A photo of Ovy and Thembi together">
+  <div class="puzzle" id="puzzleGrid"></div>
+  <div id="puzzleFeedback" class="feedback"></div>
+  <button class="secondary" onclick="startPuzzle()">Shuffle again</button>
+  <button class="secondary" onclick="show('hub')">Back to mission control</button>
+ </div>
+</section>
+
+<!-- RENT -->
+<section id="rent" class="screen hidden">
+ <div class="eyebrow">Mission 04 // Financial department</div>
+ <h2>Apartment negotiations 🏡</h2>
+ <div class="panel">
+  <div class="guide">
+   <div class="avatar">🌝</div>
+   <div class="speech">So we've found an apartment in Durban. Rent is R10,000. Now, let's discuss who is paying what. 🤨</div>
+  </div>
+  <h3>What is our agreed rent arrangement?</h3>
+  <button class="choice" onclick="rentAnswer(this,false)">We split it equally. R5,000 each.</button>
+  <button class="choice" onclick="rentAnswer(this,true)">Thembi pays R9,999 and Ovy pays R1. 😭</button>
+  <button class="choice" onclick="rentAnswer(this,false)">Thembi pays R4,000 and Ovy pays R6,000.</button>
+  <div id="rentFeedback" class="feedback"></div>
+  <button id="rentContinue" class="primary hidden" onclick="show('hub')">Back to mission control</button>
+ </div>
+</section>
+
+<!-- FINAL -->
+<section id="final" class="screen hidden">
+ <div class="center">
+  <div class="stars">✦ ✧ ✦ ✧ ✦</div>
+  <div class="eyebrow">Mission accomplished</div>
+  <h1 class="final-title">HAPPY<br>FRIENDSHIP!</h1>
+  <div class="rose">🌹</div><div class="rose">🌷</div><div class="rose">🌹</div>
+  <p>You completed Operation Bunny!</p>
+  <div class="panel">
+   <div class="guide">
+    <div class="avatar">🌝</div>
+    <div class="speech">WELL DONE, MOMMY! I knew you would complete this mission. 🥹</div>
+   </div>
+   <div class="letter">
+    <h2 style="color:#8f2944">A little note for you ♡</h2>
+    <p>Well done mommy! I knew you would complete this mission. And this is a message of thanks for always being there for me. For helping me with things I struggle with. Our friendship truly means something so special to me. And I love you more than words could say. Thanks ma, for everything 🥹</p>
+    <p style="text-align:right;font-family:'Playfair Display',serif">Love, Ovy 🌝</p>
+   </div>
+   <h3>Our little world</h3>
+   <p>21 February 2026. The day our friendship began.</p>
+   <p>From classroom stories and laughing at the most unserious things, to being each other's safe place. One year of becoming close, one memory at a time.</p>
+   <p>🌝 + 🌚. Always the duo.</p>
+  </div>
+  <div class="panel">
+   <h2>Leave Ovy a cute message 🌝</h2>
+   <p>Here, space below. Take your time ma, no one’s in a rush 🤭</p>
+   <form id="messageForm">
+    <input id="senderName" placeholder="Your name / nickname" required>
+    <textarea id="friendMessage" rows="5" placeholder="Write your cute message here..." required></textarea>
+    <button class="primary" type="submit">Send my message 💌</button>
+    <p id="formFeedback" class="small muted">Your message needs a form link connected before it can be delivered to Ovy.</p>
+   </form>
+  </div>
+  <button class="secondary" onclick="show('hub')">Visit mission control again</button>
+ </div>
+</section>
+
+<footer>Made with love, memories and a suspicious amount of 🌝🌚.</footer>
+
+<script>
+const PASSWORDS=["21 february 2026","21/02/2026","21-02-2026","21.02.2026"];
+let completed={quiz:false,memory:false,puzzle:false,rent:false};
+let points=0;
+
+function loadProgress(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("operationBunnyProgress")||"null");
+  if(saved){completed=saved.completed||completed;points=saved.points||0;}
+ }catch(e){}
+ updateHub();
+}
+function saveProgress(){
+ localStorage.setItem("operationBunnyProgress",JSON.stringify({completed,points}));
+ updateHub();
+}
+function updateHub(){
+ document.getElementById("points").textContent=points;
+ document.getElementById("progress").style.width=(points/5*100)+"%";
+ ["Quiz","Memory","Puzzle","Rent"].forEach(k=>{
+  const key=k.toLowerCase();
+  const el=document.getElementById("check"+k);
+  if(el)el.textContent=completed[key]?"💗":"🔒";
+ });
+ document.getElementById("checkFinal").textContent=points>=5?"🔓":"🔒";
+ document.getElementById("jarText").textContent=
+  points===0?"Your jar is waiting for its first heart.":
+  points===5?"The jar is full! You did it, Bunny!":"Your jar is filling up. Keep going!";
+}
+function finishMission(key){
+ if(!completed[key]){completed[key]=true;points=Math.min(5,points+1);saveProgress();}
+}
+function show(id){
+ document.querySelectorAll("section.screen").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+ if(id==="hub")updateHub();
+ if(id==="final")confetti();
+}
+function unlock(){
+ const value=document.getElementById("password").value.trim().toLowerCase();
+ if(PASSWORDS.includes(value)){
+  document.getElementById("loginFeedback").textContent="Access granted. Welcome, Bunny! 💗";
+  setTimeout(()=>show("briefing"),500);
+ }else{
+  document.getElementById("loginFeedback").textContent="🌝 Ma'am. Try that again. You know this date.";
+ }
+}
+document.getElementById("password").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
+
+const questions=[
+ {q:"When did our friendship officially begin?",a:["14 February 2026","21 February 2026","1 March 2026"],c:1,why:"21 February 2026! And it's also your birthday. 🥹"},
+ {q:"Which two emojis describe our duo?",a:["🐸 + 🐥","🌝 + 🌚","🐰 + 🦊"],c:1,why:"The moon duo. Obviously. 🌝🌚"},
+ {q:"What does Thembi love because it's red?",a:["Roses","Tulips","Sunflowers"],c:0,why:"Roses! And oak trees too. 🌹"},
+ {q:"Which animal does Thembi dislike?",a:["Cats","Sharks","Butterflies"],c:1,why:"Sharks. We are not inviting any sharks to this friendship. 😭"},
+ {q:"What happens when someone in class says something silly?",a:["We ignore them","We report them","We look at each other and laugh"],c:2,why:"That look across the classroom says EVERYTHING. 😭"},
+ {q:"What artist does Thembi love?",a:["Brent Faiyaz","Drake","SZA"],c:0,why:"Brent Faiyaz! You better know that one. 🤭"}
+];
+let qi=0,quizAnswered=false;
+function renderQ(){
+ quizAnswered=false;
+ const q=questions[qi];
+ document.getElementById("qNumber").textContent=`Question ${qi+1} of ${questions.length}`;
+ document.getElementById("qProgress").style.width=(qi/questions.length*100)+"%";
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("quizFeedback").textContent="";
+ document.getElementById("nextQuestion").classList.add("hidden");
+ const box=document.getElementById("answers");box.innerHTML="";
+ q.a.forEach((a,i)=>{
+  const b=document.createElement("button");b.className="choice";b.textContent=a;
+  b.onclick=()=>answerQ(i,b);box.appendChild(b);
+ });
+}
+function answerQ(i,button){
+ if(quizAnswered)return;quizAnswered=true;
+ const q=questions[qi];
+ [...document.querySelectorAll("#answers button")].forEach((b,j)=>{
+  b.disabled=true;if(j===q.c)b.classList.add("correct");
+ });
+ if(i===q.c)document.getElementById("quizFeedback").textContent="Correct! "+q.why;
+ else document.getElementById("quizFeedback").textContent="🌝 Side-eye. The answer is: "+q.a[q.c]+". "+q.why;
+ document.getElementById("nextQuestion").classList.remove("hidden");
+ document.getElementById("nextQuestion").textContent=qi===questions.length-1?"Finish mission ✓":"Next question →";
+}
+function nextQ(){
+ if(qi<questions.length-1){qi++;renderQ();}
+ else{finishMission("quiz");document.getElementById("quizFeedback").textContent="Friendship files completed! 💗";document.getElementById("nextQuestion").classList.add("hidden");}
+}
+renderQ();
+
+const memoryItems=["🌹","🌳","🌝","🌚","🏡","💗","🌹","🌳","🌝","🌚","🏡","💗"];
+let memoryDeck=[],firstCard=null,lockMemory=false,matches=0;
+function resetMemory(){
+ memoryDeck=[...memoryItems].sort(()=>Math.random()-.5);
+ firstCard=null;lockMemory=false;matches=0;
+ document.getElementById("pairs").textContent="0";
+ document.getElementById("memoryFeedback").textContent="";
+ const grid=document.getElementById("memoryGrid");grid.innerHTML="";
+ memoryDeck.forEach((item,index)=>{
+  const b=document.createElement("button");b.className="memory-card";b.textContent="？";
+  b.dataset.value=item;b.dataset.index=index;b.onclick=()=>flipCard(b);
+  grid.appendChild(b);
+ });
+}
+function flipCard(card){
+ if(lockMemory||card.classList.contains("revealed")||card.classList.contains("matched"))return;
+ card.textContent=card.dataset.value;card.classList.add("revealed");
+ if(!firstCard){firstCard=card;return;}
+ if(firstCard.dataset.value===card.dataset.value){
+  firstCard.classList.add("matched");card.classList.add("matched");
+  firstCard=null;matches++;document.getElementById("pairs").textContent=matches;
+  if(matches===6){
+   document.getElementById("memoryFeedback").textContent="All pairs found! Your memory is alive. 😭";
+   finishMission("memory");
+  }
+ }else{
+  lockMemory=true;const previous=firstCard;firstCard=null;
+  setTimeout(()=>{previous.textContent="？";card.textContent="？";previous.classList.remove("revealed");card.classList.remove("revealed");lockMemory=false;},850);
+ }
+}
+resetMemory();
+
+let puzzleOrder=[];
+function startPuzzle(){
+ show("puzzle");
+ puzzleOrder=[1,2,3,4,5,6,7,8,0];
+ // Make a solvable shuffle by performing legal moves from the completed board.
+ let blank=8;
+ for(let i=0;i<90;i++){
+  const neighbours=[blank-3,blank+3,...(blank%3!==0?[blank-1]:[]),...(blank%3!==2?[blank+1]:[])].filter(n=>n>=0&&n<9);
+  const pick=neighbours[Math.floor(Math.random()*neighbours.length)];
+  [puzzleOrder[blank],puzzleOrder[pick]]=[puzzleOrder[pick],puzzleOrder[blank]];
+  blank=pick;
+ }
+ drawPuzzle();
+}
+function drawPuzzle(){
+ const grid=document.getElementById("puzzleGrid");grid.innerHTML="";
+ puzzleOrder.forEach((n,index)=>{
+  const tile=document.createElement("button");tile.className="tile"+(n===0?" empty":"");
+  if(n!==0){
+   const original=n-1;const x=original%3,y=Math.floor(original/3);
+   tile.style.backgroundPosition=(x*50)+"% "+(y*50)+"%";
+  }
+  tile.onclick=()=>moveTile(index);grid.appendChild(tile);
+ });
+}
+function moveTile(index){
+ const blank=puzzleOrder.indexOf(0);
+ const adjacent=Math.abs(index-blank)===3||(Math.floor(index/3)===Math.floor(blank/3)&&Math.abs(index-blank)===1);
+ if(!adjacent)return;
+ [puzzleOrder[index],puzzleOrder[blank]]=[puzzleOrder[blank],puzzleOrder[index]];
+ drawPuzzle();
+ if(puzzleOrder.every((n,i)=>n===((i+1)%9))){
+  document.getElementById("puzzleFeedback").textContent="LOOK AT USSS. Puzzle completed! 🥹";
+  finishMission("puzzle");
+ }
+}
+
+function rentAnswer(button,correct){
+ document.querySelectorAll("#rent .choice").forEach(b=>b.disabled=true);
+ if(correct){
+  button.classList.add("correct");
+  document.getElementById("rentFeedback").textContent="EXACTLY. Thembi: R9,999. Ovy: R1. The finances are in order. 😭";
+  finishMission("rent");
+ }else{
+  button.classList.add("wrong");
+  document.getElementById("rentFeedback").textContent="Ma, please revisit our agreement. 🌝 Try again.";
+  document.querySelectorAll("#rent .choice").forEach(b=>b.disabled=false);
+  button.disabled=true;
+ }
+ document.getElementById("rentContinue").classList.remove("hidden");
+}
+function checkFinal(){
+ if(points>=5)show("final");
+ else{
+  alert("Not quite yet, Bunny! Complete the four missions and fill your heart jar first. 💗");
+  show("hub");
+ }
+}
+document.getElementById("checkFinal").parentElement?.addEventListener("click",checkFinal);
+
+// Open final mission automatically when all four tasks are complete.
+const originalUpdate=updateHub;
+updateHub=function(){
+ originalUpdate();
+ if(points>=4){
+  document.getElementById("checkFinal").textContent="🔓";
+  const finalButton=document.getElementById("checkFinal").parentElement;
+  finalButton.style.cursor="pointer";
+  finalButton.onclick=checkFinal;
+ }
+};
+function confetti(){
+ const symbols=["💗","🌹","✨","💕","🌷"];
+ for(let i=0;i<28;i++){
+  const el=document.createElement("div");el.textContent=symbols[i%symbols.length];
+  el.style.cssText=`position:fixed;left:${Math.random()*100}%;top:-30px;font-size:${18+Math.random()*18}px;z-index:10;pointer-events:none;animation:fall ${2+Math.random()*3}s linear forwards`;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),5200);
+ }
+}
+const style=document.createElement("style");
+style.textContent="@keyframes fall{to{transform:translateY(110vh) rotate(480deg);opacity:.2}}";
+document.head.appendChild(style);
+
+document.getElementById("messageForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ document.getElementById("formFeedback").textContent=
+ "Your message is written, ma! To deliver it to Ovy, connect a Formspree form endpoint in this page first. 💌";
+});
+loadProgress();
+</script>
+</body>
+</html>
+
 <html lang="en">
 <head>
 <meta charset="UTF-8">
