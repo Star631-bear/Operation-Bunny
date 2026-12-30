@@ -1,0 +1,436 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12080d">
+<title>Operation Bunny 🐰</title>
+
+<style>
+:root {
+  --bg:#10080d;
+  --panel:#1d1018;
+  --red:#d52b4b;
+  --pink:#f4a9bd;
+  --cream:#fff0e7;
+  --muted:#c5a9b4;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:radial-gradient(ellipse at 50% 0%,#481323,#1b0b13 42%,var(--bg) 78%);
+  color:var(--cream);
+  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  min-height:100vh;
+}
+button,input,textarea {font:inherit}
+button {
+  border:0;
+  border-radius:14px;
+  padding:13px 18px;
+  background:linear-gradient(135deg,#ed526c,#a91536);
+  color:white;
+  font-weight:750;
+  cursor:pointer;
+  box-shadow:0 8px 24px #0005;
+}
+button:disabled {opacity:.45;cursor:not-allowed}
+.wrap {width:min(920px,100%);margin:auto;padding:22px 16px 50px}
+.top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:24px;
+}
+.brand {font-weight:900;letter-spacing:.12em;font-size:.8rem;color:var(--pink)}
+.pill {border:1px solid #753047;border-radius:99px;padding:7px 11px;color:var(--pink);font-size:.78rem}
+.panel {
+  background:linear-gradient(145deg,#28131fef,#160c13f5);
+  border:1px solid #713044;
+  border-radius:24px;
+  padding:clamp(20px,5vw,42px);
+  box-shadow:0 22px 65px #0008;
+}
+.center {text-align:center}
+.eyebrow {
+  color:var(--pink);
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  font-size:.72rem;
+  font-weight:800;
+}
+.title {font-size:clamp(2rem,7vw,4rem);line-height:1.03;margin:12px 0;color:#fff1f1}
+.sub {color:var(--muted);line-height:1.65;max-width:650px;margin:0 auto 22px}
+.fallback {font-size:5rem;margin:12px}
+.field {
+  width:100%;
+  padding:14px 15px;
+  border-radius:13px;
+  border:1px solid #824056;
+  background:#100910;
+  color:white;
+  outline:none;
+  margin:8px 0 14px;
+}
+.field:focus {border-color:#ff829c;box-shadow:0 0 0 3px #ff829c22}
+.hidden {display:none!important}
+.notice {min-height:26px;color:#ff9db2;font-size:.9rem;margin:8px}
+.progress {height:9px;background:#3a202c;border-radius:20px;overflow:hidden;margin:14px 0 22px}
+.bar {height:100%;width:0;background:linear-gradient(90deg,#a91536,#ff8da7);transition:width .3s}
+.mission {border:1px solid #633047;border-radius:18px;padding:17px;background:#1b0e17;margin:14px 0}
+.mission h3 {margin:0 0 8px}
+.choices {display:grid;gap:9px;margin-top:15px}
+.choice {background:#321927;border:1px solid #754055;text-align:left;box-shadow:none}
+.choice:hover {background:#492035}
+.feedback {min-height:30px;color:var(--pink);font-weight:700;margin-top:12px}
+.stats {display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.stat {background:#321927;border:1px solid #754055;border-radius:13px;padding:9px 13px;color:#ffe2eb}
+.jar {font-size:2.4rem;letter-spacing:3px;margin:10px}
+.letter {
+  white-space:pre-line;
+  line-height:1.8;
+  text-align:left;
+  background:#f8e7df;
+  color:#3a1723;
+  border-radius:15px;
+  padding:22px;
+  margin:18px auto;
+  max-width:620px;
+}
+.tiny {font-size:.78rem;color:var(--muted);line-height:1.5}
+footer {text-align:center;color:#967a86;font-size:.75rem;margin-top:20px}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="brand">🐰 OPERATION BUNNY</div>
+  <div class="pill">A friendship mission</div>
+</header>
+
+<!-- INTRODUCTION -->
+<section id="intro" class="panel center">
+  <div class="eyebrow">Incoming transmission · 21.02.2026</div>
+  <div class="fallback">🌝</div>
+
+  <h1 class="title">Heyy mommy 🌝<br>Welcome to our world 🤭</h1>
+
+  <p class="sub">
+    A little world made of memories, inside jokes
+    and all the things that make this friendship yours.
+  </p>
+
+  <button onclick="show('login')">ENTER THE WORLD ↗</button>
+</section>
+
+<!-- PASSWORD -->
+<section id="login" class="panel center hidden">
+  <div class="eyebrow">Identity verification</div>
+  <div class="fallback">🔐</div>
+
+  <h2 class="title">Only Bunny knows the way.</h2>
+
+  <p class="sub">Enter the date that started this little adventure.</p>
+
+  <input
+    id="password"
+    class="field"
+    type="text"
+    placeholder="DD Month YYYY"
+    autocomplete="off"
+  >
+
+  <button onclick="checkPassword()">UNLOCK PORTAL</button>
+
+  <div id="loginFeedback" class="notice" aria-live="polite"></div>
+</section>
+
+<!-- MISSION BRIEFING -->
+<section id="briefing" class="panel center hidden">
+  <div class="fallback">🌝</div>
+  <div class="eyebrow">Mission briefing</div>
+
+  <h2 class="title">The memories are missing.</h2>
+
+  <p class="sub">
+    You have been summoned to complete a mission.
+    To piece back together what our friendship means to us.
+    Find the memories, earn points and fill Bunny's treasure jar.
+  </p>
+
+  <button onclick="show('missions')">ACCEPT MISSION</button>
+</section>
+
+<!-- MISSIONS -->
+<section id="missions" class="panel hidden">
+  <div class="eyebrow center">The friendship archive</div>
+
+  <h2 class="title center">Seven little missions.</h2>
+
+  <p class="sub center">
+    Every correct answer earns a heart for the Bunny jar.
+  </p>
+
+  <div class="stats">
+    <div class="stat">⭐ Points: <b id="points">0</b></div>
+    <div class="stat">🐰 Jar: <b id="jarCount">0</b>/7</div>
+  </div>
+
+  <div class="progress">
+    <div id="bar" class="bar"></div>
+  </div>
+
+  <div class="jar center" id="jar">🏺</div>
+
+  <div id="missionArea"></div>
+
+  <div class="center">
+    <button id="finishBtn" class="hidden" onclick="showFinal()">
+      OPEN FINAL ROOM ✨
+    </button>
+  </div>
+</section>
+
+<!-- FINAL ROOM -->
+<section id="final" class="panel center hidden">
+  <div class="eyebrow">Mission complete</div>
+  <div class="fallback">🌹 💐 🐰</div>
+
+  <h2 class="title">Well done, Mommy!</h2>
+
+  <p class="sub">I knew you would complete this mission.</p>
+
+  <div class="letter">Well done mommy! I knew you would complete this mission.
+
+And this is a message of thanks for always being there for me. For helping me with things I struggle with. Our friendship truly means something so special to me. And I love you more than words could say.
+
+Thanks ma, for everything 🥹</div>
+
+  <h3>Wanna leave me a cute message? 🌝</h3>
+
+  <p class="sub">
+    Here, space below. Take your time ma,
+    no one's in a rush 🤭
+  </p>
+
+  <textarea
+    id="message"
+    class="field"
+    rows="5"
+    placeholder="Write your message here..."
+  ></textarea>
+
+  <button onclick="saveMessage()">SAVE MESSAGE ON THIS DEVICE</button>
+
+  <p id="messageFeedback" class="notice"></p>
+
+  <p class="tiny">
+    Tester note: this preview saves the message only in this browser.
+    The final version will connect a form service so you can receive it.
+  </p>
+</section>
+
+<footer>Made with 🌝, 🌚 and a little Bunny magic.</footer>
+
+</div>
+
+<script>
+const missions = [
+  {
+    title:"The Moon Language 🌝🌚",
+    q:"Which emojis represent the two of you?",
+    a:[
+      "🌝 for you and 🌚 for Thembi",
+      "🌚 for you and 🌝 for Thembi",
+      "Two red hearts"
+    ],
+    correct:0,
+    why:"Exactly. The official language of this friendship."
+  },
+  {
+    title:"Bunny's Nickname 🐰",
+    q:"Why do you call her Bunny?",
+    a:[
+      "She loves carrots",
+      "You adore her and feel protective of her",
+      "She has a bunny collection"
+    ],
+    correct:1,
+    why:"Bunny is a nickname full of affection."
+  },
+  {
+    title:"The Oak Tree 🌳",
+    q:"Which tree does Thembi love?",
+    a:["Palm tree","Oak tree","Cherry tree"],
+    correct:1,
+    why:"The oak tree had to make an appearance."
+  },
+  {
+    title:"The Red Rose 🌹",
+    q:"Which flower does she love because it's red?",
+    a:["Tulips","Lilies","Roses"],
+    correct:2,
+    why:"A red rose for the girl who loves red."
+  },
+  {
+    title:"The Classroom Look 👀",
+    q:"What happens when a classmate says something ridiculous?",
+    a:[
+      "You both exchange a look and laugh",
+      "You start taking notes",
+      "You leave the classroom"
+    ],
+    correct:0,
+    why:"That silent look says EVERYTHING."
+  },
+  {
+    title:"The Great Shoe-Lace Incident 👟",
+    q:"What happened on the way back from the field?",
+    a:[
+      "You both forgot your bags",
+      "Someone tied her laces, someone tied yours, and you were punished for being late",
+      "You got lost"
+    ],
+    correct:1,
+    why:"The legendary floor-snicker incident. 😭"
+  },
+  {
+    title:"The Friendship Check 💗",
+    q:"What is one thing you both are to each other?",
+    a:[
+      "Each other's safe place",
+      "Rivals",
+      "Strangers"
+    ],
+    correct:0,
+    why:"A safe place, always worth remembering."
+  }
+];
+
+let points = 0;
+let done = new Set();
+
+function show(id) {
+  document.querySelectorAll("section").forEach(section =>
+    section.classList.add("hidden")
+  );
+
+  document.getElementById(id).classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function checkPassword() {
+  let value = document.getElementById("password")
+    .value.trim().toLowerCase().replace(/,/g,"");
+
+  let accepted = [
+    "21 february 2026",
+    "21/02/2026",
+    "21-02-2026",
+    "21.02.2026"
+  ];
+
+  let correct = accepted.includes(value);
+
+  document.getElementById("loginFeedback").textContent =
+    correct
+      ? "Portal unlocked. Welcome, Bunny. 🌚"
+      : "Hmm... that's not the date. Try again, Mommy. 🌝";
+
+  if (correct) show("briefing");
+}
+
+function renderMissions() {
+  const area = document.getElementById("missionArea");
+  area.innerHTML = "";
+
+  missions.forEach((mission,index) => {
+    const card = document.createElement("div");
+    card.className = "mission";
+
+    card.innerHTML = `
+      <h3>Mission ${index+1}: ${mission.title}</h3>
+      <p>${mission.q}</p>
+
+      <div class="choices">
+        ${mission.a.map((answer,choiceIndex) => `
+          <button
+            class="choice"
+            ${done.has(index) ? "disabled" : ""}
+            data-i="${index}"
+            data-j="${choiceIndex}"
+          >${answer}</button>
+        `).join("")}
+      </div>
+
+      <div class="feedback" id="fb${index}">
+        ${done.has(index) ? "✓ Mission completed" : ""}
+      </div>
+    `;
+
+    area.appendChild(card);
+  });
+
+  area.querySelectorAll(".choice").forEach(button => {
+    button.addEventListener("click",() => {
+      answer(Number(button.dataset.i),Number(button.dataset.j));
+    });
+  });
+
+  update();
+}
+
+function answer(index,choice) {
+  if (done.has(index)) return;
+
+  const mission = missions[index];
+  const feedback = document.getElementById("fb"+index);
+
+  if (choice === mission.correct) {
+    done.add(index);
+    points += 10;
+
+    feedback.textContent = "🌝 Correct! " + mission.why;
+
+    document.querySelectorAll(`[data-i="${index}"]`)
+      .forEach(button => button.disabled = true);
+  } else {
+    feedback.textContent = "🌚 Not quite, Mommy. Have another try!";
+  }
+
+  update();
+}
+
+function update() {
+  document.getElementById("points").textContent = points;
+  document.getElementById("jarCount").textContent = done.size;
+  document.getElementById("bar").style.width = (done.size/7*100)+"%";
+
+  document.getElementById("jar").textContent =
+    "🏺" + "💗".repeat(done.size);
+
+  document.getElementById("finishBtn")
+    .classList.toggle("hidden",done.size !== 7);
+}
+
+function showFinal() {
+  show("final");
+}
+
+function saveMessage() {
+  const value = document.getElementById("message").value.trim();
+
+  document.getElementById("messageFeedback").textContent =
+    value
+      ? "Message saved in this tester preview. The live submission connection still needs to be added. 💗"
+      : "Write a little something first, Mommy. 🌝";
+}
+
+renderMissions();
+</script>
+</body>
+</html>
